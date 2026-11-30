@@ -15,11 +15,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      has-website: ${{ steps.website.outputs.present }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Check for the optional Astro site
+        id: website
+        shell: bash
+        run: |
+          if [[ -d astro ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Astro site is configured for this revision."
+          fi
+
       - name: Setup Node.js
+        if: steps.website.outputs.present == 'true'
         uses: actions/setup-node@v6
         with:
           node-version: '18'
@@ -28,6 +42,7 @@ jobs:
 
       # Cache Astro build artifacts
       - name: Cache Astro build
+        if: steps.website.outputs.present == 'true'
         uses: actions/cache@v5
         with:
           path: |
@@ -38,12 +53,14 @@ jobs:
             ${{ runner.os }}-astro-
 
       - name: Install & build (astro)
+        if: steps.website.outputs.present == 'true'
         working-directory: astro
         run: |
           npm ci --prefer-offline
           npm run build
 
       - name: Upload static build
+        if: steps.website.outputs.present == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: astro/dist
@@ -51,6 +68,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
+    if: needs.build.outputs.has-website == 'true'
     steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v5

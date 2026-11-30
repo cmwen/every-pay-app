@@ -164,7 +164,7 @@ lib/
 | `release.yml` | Tag `v*` | Signed release build + GitHub Release |
 | `pre-release.yml` | Manual dispatch | Beta/alpha builds |
 | `codeql.yml` | Push / schedule | Security analysis |
-| `deploy-website.yml` | Push to `main` | Deploy web build |
+| `deploy-website.yml` | Published release or manual dispatch | Deploy the optional Astro site when `astro/` exists |
 
 **Secrets required for signed releases:**
 
